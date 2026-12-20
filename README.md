@@ -17,9 +17,11 @@ npm test
 python -m unittest discover -s tests -v
 ```
 
-From a separate JavaScript project, install the checkout with
-`npm install /path/to/memora-core`. Run `npx --no-install memora-core --help`.
-For a Python-only installation run `python -m pip install /path/to/memora-core`
+From a separate JavaScript project, install the release candidate from npm with
+`npm install memora-core@next`, or install a checkout with `npm install /path/to/memora-core`.
+Run `npx --no-install memora-core --help`.
+For a Python-only installation run `python -m pip install memora-eval-core==0.2.0rc2`
+(or `python -m pip install /path/to/memora-core` from a checkout)
 and use `memora-core-py --help`. Each runtime works independently.
 The tests generate disposable signing material at runtime.
 
@@ -50,8 +52,10 @@ JavaScript exposes the comparison functions in `src/index.js` and Ed25519 signin
 En Python la distribución se llama `memora-eval-core` y se importa con `import memora_core`.
 Usa un entorno virtual propio para evitar conflictos de nombres. En npm el paquete se llama `memora-core`.
 
-Instala desde una copia local con `npm install /ruta/a/memora-core` o
-`python -m pip install /ruta/a/memora-core`. Los comandos instalados se llaman
+Instala desde los registros con `npm install memora-core@next` o
+`python -m pip install memora-eval-core==0.2.0rc2`, o desde una copia local con
+`npm install /ruta/a/memora-core` o `python -m pip install /ruta/a/memora-core`.
+Los comandos instalados se llaman
 `memora-core` y `memora-core-py`. Para ejecutar las pruebas de ambos lenguajes,
 sigue los tres comandos de la sección de instalación.
 
