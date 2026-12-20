@@ -1,0 +1,12 @@
+Memora Core
+Copyright 2026 Daniel Ramonfaur
+
+This distribution adapts the local evaluation and project parsing routines
+from the following Apache-licensed work for single-reference gates and
+per-case evidence.
+
+Memora Checks and Memora release gate
+Copyright 2026 Memora contributors.
+
+The standalone SDK, CLI and GitHub Action distributions include the local
+evaluation and project parsing routines required to run them.

@@ -4,6 +4,10 @@ Compare two ordered runs of the same retrieval questions. A higher score can hid
 
 ## Install and test
 
+The Python distribution is `memora-eval-core`. Import it with `import memora_core`.
+Use a dedicated virtual environment to avoid sharing this import name with another distribution.
+The npm package is `memora-core`.
+
 In a checkout of this repository, use Node.js 22.13+ and Python 3.10+.
 Run these commands in a fresh virtual environment. The test suite uses synthetic inputs.
 
@@ -43,6 +47,9 @@ JavaScript exposes the comparison functions in `src/index.js` and Ed25519 signin
 
 ## Español
 
+En Python la distribución se llama `memora-eval-core` y se importa con `import memora_core`.
+Usa un entorno virtual propio para evitar conflictos de nombres. En npm el paquete se llama `memora-core`.
+
 Instala desde una copia local con `npm install /ruta/a/memora-core` o
 `python -m pip install /ruta/a/memora-core`. Los comandos instalados se llaman
 `memora-core` y `memora-core-py`. Para ejecutar las pruebas de ambos lenguajes,
@@ -54,11 +61,6 @@ El código 0 indica aprobación para los casos evaluados. Detén la publicación
 
 ## License / Licencia
 
-Copyright 2026 Daniel Ramonfaur. Apache License 2.0. See LICENSE.
+Copyright 2026 Daniel Ramonfaur
 
-Memora Checks and Memora release gate
-Copyright 2026 Memora contributors.
-
-Includes local evaluation and project parsing routines from Memora Checks and Memora release gate.
-
-This distribution adapts the comparison and project routines for single-reference gates and per-case evidence. The Python module adds an Integrity command and an ordered receipt interface. The local implementation omits account quotas and hosted report links.
+[Apache License 2.0](LICENSE) · [Attributions / Atribuciones](NOTICE)
