@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memora-core"
+version = "0.2.0rc1"
+authors = [{name = "Daniel Ramonfaur"}]
+description = "Local paired retrieval checks and structured receipts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.optional-dependencies]
+test = []
+
+[project.scripts]
+memora-core-py = "memora_core.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+packages = ["memora_core"]

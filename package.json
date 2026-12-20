@@ -1,0 +1,23 @@
+{
+  "name": "memora-core",
+  "version": "0.2.0-rc.1",
+  "description": "Local paired retrieval checks, release decisions and signed receipts",
+  "author": "Daniel Ramonfaur",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "exports": {
+    ".": "./src/index.js",
+    "./receipt": "./src/receipt.js",
+    "./knowledge": "./src/knowledge.mjs",
+    "./change-plan": "./src/changePlan.mjs"
+  },
+  "bin": {
+    "memora-core": "cli/core.mjs",
+    "memora-attest": "cli/attest.mjs",
+    "memora-gate": "cli/gate.mjs",
+    "memora-receipt": "cli/receipt.mjs"
+  },
+  "files": ["cli", "src", "LICENSE", "README.md"],
+  "scripts": { "test": "node --test tests/*.test.js" }
+}
