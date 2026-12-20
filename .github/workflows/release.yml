@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Verify packages or publish one registry from the reviewed v0.2.0-rc.1 tag
+        description: Verify packages or publish one registry from the reviewed v0.2.0-rc.2 tag
         type: choice
         default: verify
         options: [verify, npm, pypi]
@@ -29,7 +29,7 @@ jobs:
         run: |
           test "$GITHUB_REPOSITORY" = 'danielfullsite/memora-core'
           test "$REPO_ID" = '1503955646'
-          test "$GITHUB_REF" = 'refs/tags/v0.2.0-rc.1'
+          test "$GITHUB_REF" = 'refs/tags/v0.2.0-rc.2'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24.22.3'
@@ -52,19 +52,19 @@ jobs:
           tarball, = (root / "npm").glob("*.tgz")
           wheel, = (root / "pypi").glob("*.whl")
           ref = os.environ["GITHUB_REF"]
-          if ref.startswith("refs/tags/") and ref != "refs/tags/v0.2.0-rc.1":
+          if ref.startswith("refs/tags/") and ref != "refs/tags/v0.2.0-rc.2":
               raise SystemExit("Unexpected tag")
           url = "https://github.com/danielfullsite/memora-core"
           with tarfile.open(tarball) as archive:
               package = json.load(archive.extractfile("package/package.json"))
-              if (package["name"], package["version"]) != ("memora-core", "0.2.0-rc.1"):
+              if (package["name"], package["version"]) != ("memora-core", "0.2.0-rc.2"):
                   raise SystemExit("Unexpected npm release")
               if package["repository"]["url"] != "git+" + url + ".git":
                   raise SystemExit("Unexpected npm repository")
           with zipfile.ZipFile(wheel) as archive:
               meta, = [s for s in archive.namelist() if s.endswith(".dist-info/METADATA")]
               data = BytesParser().parsebytes(archive.read(meta))
-              if (data["Name"], data["Version"]) != ("memora-eval-core", "0.2.0rc1"):
+              if (data["Name"], data["Version"]) != ("memora-eval-core", "0.2.0rc2"):
                   raise SystemExit("Unexpected Python release")
               if "Repository, " + url not in data.get_all("Project-URL", []):
                   raise SystemExit("Unexpected Python repository")
@@ -79,7 +79,7 @@ jobs:
           npm install --offline --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE"/dist/npm/*.tgz
           node --input-type=module -e 'import { check } from "memora-core"; import assert from "node:assert/strict"; assert.equal(typeof check, "function")'
           node_modules/.bin/memora-core --help
-          python -c 'import memora_core as m; assert m.__version__ == "0.2.0rc1" and callable(m.check)'
+          python -c 'import memora_core as m; assert m.__version__ == "0.2.0rc2" and callable(m.check)'
           memora-core-py --help
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -92,7 +92,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.target == 'npm' &&
       github.repository == 'danielfullsite/memora-core' && github.repository_id == '1503955646' &&
-      github.ref == 'refs/tags/v0.2.0-rc.1'
+      github.ref == 'refs/tags/v0.2.0-rc.2'
     environment: npm
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -114,7 +114,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.target == 'pypi' &&
       github.repository == 'danielfullsite/memora-core' && github.repository_id == '1503955646' &&
-      github.ref == 'refs/tags/v0.2.0-rc.1'
+      github.ref == 'refs/tags/v0.2.0-rc.2'
     environment: pypi
     runs-on: ubuntu-latest
     timeout-minutes: 5

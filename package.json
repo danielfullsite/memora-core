@@ -1,6 +1,6 @@
 {
   "name": "memora-core",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0-rc.2",
   "description": "Run paired retrieval checks locally, catch per-question regressions and verify signed release evidence in JavaScript and Python.",
   "keywords": ["agent-memory", "javascript", "llm-evaluation", "python", "rag", "rag-evaluation", "regression-testing", "retrieval"],
   "repository": {"type": "git", "url": "git+https://github.com/danielfullsite/memora-core.git"},
