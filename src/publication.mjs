@@ -103,7 +103,18 @@ function answerStatus(c, agent, fact, batch, answers, now) {
 // Keep all known violations even when a different obligation lacks evidence.
 // Reports use only ordinals, counts and reason codes. Plans and proposals are
 // separate, private artifacts that may contain workspace aliases.
-export async function assessChange(
+export function assessChange(...args) {
+  return assess(false, ...args);
+}
+
+// Opt in only with a complete, independently reviewed source inventory.
+// Scope applies to the candidate top-k and the entire delivered context.
+export function assessScopedChange(...args) {
+  return assess(true, ...args);
+}
+
+async function assess(
+  scopedSources,
   registry,
   release,
   answers,
@@ -172,10 +183,18 @@ export async function assessChange(
         : !agent.sources.includes(fact.source)
           ? hold("unlinked_source")
           : answerStatus(c, agent, fact, batch, answers, now);
+      const violations = [];
+      if (scopedSources && agent && c.digest === release.candidate.digest) {
+        const outside = (source) => !agent.sources.includes(source);
+        if (c.after?.slice(0, release.k).some(outside))
+          violations.push("ranking_out_of_scope");
+        if (c.context?.some(outside))
+          violations.push("context_out_of_scope");
+      }
       return {
         ...row,
-        decision: decision([row.decision, answer.decision]),
-        reasons: distinct([...row.reasons, ...answer.reasons]),
+        decision: violations.length ? "BLOCK" : decision([row.decision, answer.decision]),
+        reasons: distinct([...row.reasons, ...answer.reasons, ...violations]),
         answer: answer.decision,
       };
     });

@@ -68,3 +68,41 @@ El código 0 indica aprobación para los casos evaluados. Detén la publicación
 Copyright 2026 Daniel Ramonfaur
 
 [Apache License 2.0](LICENSE) · [Attributions / Atribuciones](NOTICE)
+
+## Check source boundaries after reindexing
+
+In this checkout, use `memora-gate check-scoped` or `assessScopedChange` when
+each agent's reviewed registry entry lists **every** source it may receive.
+For example, a sales assistant may cite the right price while another brand's
+sheet enters its context at rank two. A correct structured answer alone
+cannot rule that out. The optional check blocks any unlisted candidate top-k
+source or final context source, including context added after reranking.
+Keep separate agent identities for separate brands. Explicitly include shared
+sources. The original check, explain and protect commands retain their existing
+behavior. They cannot clear a scope violation.
+
+Run a synthetic failure and repair locally with Node 22.13+ from this checkout:
+
+```sh
+node --test --test-name-pattern='scope|post-index' tests/gateCli.test.js
+```
+
+In your trusted index completion job, capture fresh traces from the new index,
+including the entire delivered context and the structured answer. Keep the
+approved registry independent of the candidate. Use stable opaque aliases.
+See the fixture in tests/gateCli.test.js for the three input formats.
+Use a private history directory outside the repository and a unique filename
+per run. Supply the trusted build digest to the job.
+
+```sh
+node examples/after-reindex.mjs registry.json release.json answers.json "$BUILD_DIGEST" "$HISTORY_FILE"
+```
+
+Permit promotion only on exit 0 and PASS. Exit 1 blocks a violation. Exit 2
+holds incomplete checks or a history write failure. Alert the release owner
+on any nonzero exit. Compare the row numbers against the private input,
+correct the index or context assembly and replay the same cases with fresh
+observations. Keep both records. The local report is unsigned and contains
+the build digest. Apply your retention policy. This checks supplied traces,
+does not enforce runtime permissions, and cannot detect omitted sources,
+shared aliases or an incorrectly approved registry. No webhook is installed.
