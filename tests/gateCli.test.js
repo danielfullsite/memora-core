@@ -291,3 +291,47 @@ test("post-index history retains failure, refuses overwrite and records the fix"
     assert.equal(JSON.parse(raw).report.decision, expected);
   }
 });
+
+test("post-index delivery persists counts and fails closed on retries, conflicts and outages", async t => {
+  const { record } = await import("../integrations/history/record.mjs");
+  const { release, args } = await fixture(t);
+  const env = { MEMORA_URL: "https://test.supabase.co", MEMORA_PUBLIC_KEY: "test", MEMORA_USER_TOKEN: "user" };
+  const rows = new Map();
+  const request = async (url, options) => {
+    if (options.method === "GET") {
+      const id = new URL(url).searchParams.get("event_id").slice(3);
+      return Response.json([rows.get(id)]);
+    }
+    const row = JSON.parse(options.body);
+    if (rows.has(row.event_id)) return new Response(null, {status:409});
+    rows.set(row.event_id, row);
+    return new Response(null, {status:201});
+  };
+  const run = (id, send = request) => record([...args(), id.repeat(8) + "-0000-4000-8000-000000000000"], env, send);
+  release.checks[0].context.push("foreign");
+  assert.equal((await run("a")).decision, "BLOCK");
+  assert.equal((await run("a")).reasons[0], "already_recorded");
+  release.checks[0].context.pop();
+  assert.equal((await run("a")).reasons[0], "event_conflict");
+  assert.equal((await run("b")).decision, "PASS");
+  assert.equal((await run("b")).decision, "HOLD");
+  assert.equal((await run("c", async () => new Response(null,{status:503}))).decision, "HOLD");
+  assert.deepEqual([...rows.values()].map(r => r.blocked), [1,0]);
+  assert.doesNotMatch(JSON.stringify([...rows.values()]), /foreign|private_current|private_agent/);
+});
+
+test("index job stops on failure and replays only after readiness without history credentials", async t => {
+  const { dir } = files(t);
+  const job = fileURLToPath(new URL("../integrations/history/on-reindex.sh", import.meta.url));
+  const marker = join(dir, "events");
+  const run = index => spawnSync("sh", [job, "unused", build, "00000000-0000-4000-8000-000000000000", index, join(dir,"replay")],
+    { cwd: dir, env: { PATH: process.env.PATH, MEMORA_USER_TOKEN:"private_token" }, encoding: "utf8" });
+  writeFileSync(join(dir,"index"), '#!/bin/sh\necho ready >> events\n', {mode:0o700});
+  writeFileSync(join(dir,"replay"), '#!/bin/sh\n[ -z "$MEMORA_USER_TOKEN" ] && [ -d "$3" ] && echo replay >> events\n', {mode:0o700});
+  assert.equal(run("/bin/false").status, 2);
+  assert.ok(!readdirSync(dir).includes("events"));
+  const result = run(join(dir,"index"));
+  assert.equal(result.status, 2); // adapter deliberately omitted evidence
+  assert.equal(JSON.parse(result.stdout).decision, "HOLD");
+  assert.equal(readFileSync(marker, "utf8"), "ready\nreplay\n");
+});
