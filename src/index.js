@@ -8,7 +8,7 @@ export {
   validateProject,
 } from "./projects.js";
 export { validateReceipt } from "./guardReceipt.js";
-export { assessChange } from "./publication.mjs";
+export { assessChange, assessScopedChange } from "./publication.mjs";
 export {
   pairedReceipt,
   validatePairedReceipt,

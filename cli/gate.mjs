@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Node 22+. Only check emits a public report. Keep plan, explain and protect output
+// Node 22+. check and check-scoped emit a public report. Keep plan, explain and protect output
 // private, as they contain project aliases. This CLI never writes input files.
 import { readEvidence } from "./read-evidence.mjs";
 const input = async (path) => (await readEvidence(path)).data;
@@ -48,18 +48,19 @@ async function run([command, ...args]) {
   }
 
   if (
-    !["check", "explain", "protect"].includes(command) ||
+    !["check", "check-scoped", "explain", "protect"].includes(command) ||
     args.length !== 4 ||
     !/^[0-9a-f]{64}$/.test(args[3])
   )
     return hold("invalid_input");
 
-  const { assessChange, proposeProtections } =
+  const { assessChange, assessScopedChange, proposeProtections } =
     await import("../src/publication.mjs");
   const data = await Promise.all(args.slice(0, 3).map(input));
   const now = Date.now();
-  const report = await assessChange(...data, args[3], now);
-  if (command === "check" || command === "explain") {
+  const evaluate = command === "check-scoped" ? assessScopedChange : assessChange;
+  const report = await evaluate(...data, args[3], now);
+  if (command === "check" || command === "check-scoped" || command === "explain") {
     const code = { PASS: 0, BLOCK: 1, HOLD: 2 }[report.decision];
     if (!Number.isInteger(code)) return hold("invalid_input");
     return [code, command === "explain" ? await explain(data, report) : report];

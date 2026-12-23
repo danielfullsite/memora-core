@@ -224,3 +224,70 @@ test("private explanation joins aliases to the exact issue, hiding unbound or ma
   const gap = run(2, "explain", ...args());
   assert.equal(gap.missing[0].id, "pinned");
 });
+
+test("scope detects a foreign sheet even with a correct answer, then verifies repair", async (t) => {
+  const { run, args, release } = await fixture(t);
+  const c = release.checks[0];
+  const foreign = "private_other_merchant";
+  c.context.push(foreign);
+  assert.equal(run(0, "check", ...args()).decision, "PASS");
+  const blocked = run(1, "check-scoped", ...args());
+  assert.deepEqual(blocked.reasons, ["context_out_of_scope"]);
+  assert.deepEqual(blocked.coverage.unresolved, [1]);
+  assert.equal(blocked.coverage.passed, 0);
+  assert.doesNotMatch(JSON.stringify(blocked), privateFields);
+  c.context.pop();
+  c.after.push(foreign);
+  assert.deepEqual(run(1, "check-scoped", ...args()).reasons, ["ranking_out_of_scope"]);
+  release.k = 1;
+  assert.equal(run(0, "check-scoped", ...args()).decision, "PASS");
+  c.context.push(foreign);
+  assert.equal(run(1, "check-scoped", ...args()).decision, "BLOCK");
+  c.context.pop();
+  c.after.pop();
+  assert.equal(run(0, "check-scoped", ...args()).decision, "PASS");
+  c.context = null;
+  assert.equal(run(2, "check-scoped", ...args()).decision, "HOLD");
+});
+
+test("scope matrix covers both channels at each cutoff from 1 through 100", async (t) => {
+  const { assessScopedChange } = await import("../src/index.js");
+  const { registry, release, answers } = await fixture(t);
+  const c = release.checks[0];
+  for (let k = 1; k <= 100; k++) {
+    release.k = k;
+    for (const key of ["after", "context"]) {
+      const saved = c[key];
+      c[key] = [...Array(k - 1).fill(saved[0]), "private_foreign"];
+      const result = await assessScopedChange(registry, release, answers, build);
+      assert.equal(result.decision, "BLOCK");
+      assert.ok(result.reasons.includes(key === "after" ? "ranking_out_of_scope" : "context_out_of_scope"));
+      assert.doesNotMatch(JSON.stringify(result), privateFields);
+      c[key] = saved;
+    }
+  }
+});
+
+test("post-index history retains failure, refuses overwrite and records the fix", async (t) => {
+  const { dir, args, release } = await fixture(t);
+  const script = fileURLToPath(new URL("../examples/after-reindex.mjs", import.meta.url));
+  function replay(file, code) {
+    const p = spawnSync(process.execPath, [script, ...args(), file], {
+      cwd: dir, timeout: 10000, encoding: "utf8",
+    });
+    assert.equal(p.status, code);
+    assert.equal(p.stderr, "");
+    assert.doesNotMatch(p.stdout, privateFields);
+    return JSON.parse(p.stdout).decision;
+  }
+  release.checks[0].context.push("private_other");
+  assert.equal(replay("first.json", 1), "BLOCK");
+  release.checks[0].context.pop();
+  assert.equal(replay("first.json", 2), "HOLD");
+  assert.equal(replay("second.json", 0), "PASS");
+  for (const [name, expected] of [["first", "BLOCK"], ["second", "PASS"]]) {
+    const raw = readFileSync(join(dir, name + ".json"), "utf8");
+    assert.doesNotMatch(raw, /private_/);
+    assert.equal(JSON.parse(raw).report.decision, expected);
+  }
+});
