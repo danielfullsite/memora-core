@@ -1,5 +1,7 @@
 # Memora Core
 
+> **Part of [Memora Checks](https://github.com/danielfullsite/memora-checks)**, the canonical repository: README, examples, benchmark replay, issues and discussions live there. This repository holds the reference gate implementation this package wraps. Star and file issues on memora-checks so everything stays in one place.
+
 Compare two ordered runs of the same retrieval questions. A higher score can hide a newly broken answer. The gate checks each pair, the required accuracy, the regression budget and critical rows. The reference implementation runs locally with Node.js 22.13+ or Python 3.10+ and uses only standard libraries.
 
 ## Install and test
